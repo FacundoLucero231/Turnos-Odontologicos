@@ -1,0 +1,63 @@
+# Configuración central: los valores llegan por variables de entorno (ver .env.example
+# en la raíz). Los secrets NO tienen defaults hardcodeados (spec deployment).
+spring:
+  application:
+    name: global-odontologia
+  datasource:
+    url: ${DB_URL}
+    username: ${DB_USER}
+    password: ${DB_PASSWORD}
+  flyway:
+    placeholders:
+      # C-04 (design D1): rol de la aplicación y password de la cuenta break-glass
+      # odonto_admin que crea/altera V003. Sin defaults — los valores llegan de
+      # DB_USER/DB_PASSWORD (spec deployment: «Secrets sin valores por defecto»).
+      # Flyway no reemplaza placeholders dentro de cadenas dollar-quoted, por eso
+      # V003 solo los usa en sentencias superiores.
+      db_user: ${DB_USER}
+      db_password: ${DB_PASSWORD}
+
+server:
+  # Escucha en el puerto indicado por APP_PORT (spec deployment — escenario
+  # "Puerto de la aplicación configurable")
+  port: ${APP_PORT:8080}
+  servlet:
+    session:
+      # D1: expiración de sesión por inactividad — valor operativo configurable
+      # (regla 18 / PQ-07: es Suposición hasta validar con el piloto)
+      timeout: 30m
+      cookie:
+        # D1: la sesión usa cookie httpOnly (no JWT) para mitigar robo por scripting
+        http-only: true
+
+# Valores operativos del módulo de autenticación (design.md «Valores operativos
+# configurables», regla 18 / PQ-07). binding: AuthProperties (app.auth).
+app:
+  auth:
+    rate-limit:
+      # D4 / spec auth-rbac: 5 intentos de login por cada 60 segundos por IP + email
+      max-attempts: 5
+      window-seconds: 60
+    password:
+      # Longitud mínima de contraseña exigida al crear/cambiar (spec auth-rbac)
+      min-length: 8
+    usuarios-iniciales:
+      # Decisión 2026-12-09 (repo público, regla 18): el seed (V002/V006) deja admin y
+      # asistente SIN contraseña utilizable; cada instalación define la inicial por estas
+      # variables. Opcionales (default vacío = el usuario no puede loguearse). Se aplican al
+      # arrancar solo si el usuario sigue pendiente (nunca pisan una contraseña ya definida),
+      # deben cumplir min-length y conservan el cambio obligatorio en el primer login.
+      admin-password: ${ADMIN_INITIAL_PASSWORD:}
+      asistente-password: ${ASISTENTE_INITIAL_PASSWORD:}
+  datos:
+    cifrado:
+      # C-05 design D4: claves de cifrado de datos personales (Ley 25.326 / DD-06).
+      # SIN default (spec deployment): si falta la variable o tiene longitud inválida
+      # la app no arranca. clave = Base64 de 32 bytes; clave-hmac = Base64 de >= 32 bytes.
+      clave: ${DATA_ENCRYPTION_KEY}
+      clave-hmac: ${DATA_HMAC_KEY}
+  pacientes:
+    busqueda:
+      # D12 / regla dura 18: tamaños de página configurables de la búsqueda de pacientes
+      tamano-defecto: 20
+      tamano-maximo: 100

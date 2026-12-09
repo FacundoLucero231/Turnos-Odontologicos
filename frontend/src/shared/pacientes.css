@@ -1,0 +1,235 @@
+/* Sección «Pacientes» (C-08) — mobile-first: lista y panel apilados; dos columnas desde 900px. */
+
+.pacientes__cabecera {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: var(--espacio);
+}
+
+.pacientes__cabecera .panel__titulo {
+  margin: 0;
+}
+
+.pacientes__cuerpo {
+  display: grid;
+  gap: var(--espacio);
+}
+
+.pacientes__lista,
+.pacientes__panel {
+  display: grid;
+  gap: 0.75rem;
+  align-content: start;
+  min-width: 0;
+}
+
+.pacientes__panel {
+  padding: var(--espacio);
+  border: 1px solid var(--color-borde);
+  border-radius: var(--radio);
+  background: var(--color-superficie);
+}
+
+.pacientes__panel[hidden] {
+  display: none;
+}
+
+.pacientes__pista {
+  min-height: 1.25rem;
+  margin: 0;
+  color: var(--color-texto-suave);
+  font-size: 0.875rem;
+}
+
+.pacientes__check {
+  display: flex;
+  gap: 0.5rem;
+  align-items: flex-start;
+}
+
+.pacientes__resultados {
+  display: grid;
+  gap: 0.4rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.pacientes__item {
+  display: grid;
+  gap: 0.15rem;
+  width: 100%;
+  min-height: 2.75rem;
+  padding: 0.5rem 0.75rem;
+  border: 1px solid var(--color-borde);
+  border-radius: var(--radio);
+  background: var(--color-superficie);
+  color: var(--color-texto);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.pacientes__item:hover,
+.pacientes__item:focus-visible {
+  border-color: var(--color-primario);
+  outline: 2px solid var(--color-primario);
+  outline-offset: -2px;
+}
+
+.pacientes__item--activo {
+  border-color: var(--color-primario);
+  box-shadow: inset 4px 0 0 var(--color-primario);
+}
+
+.pacientes__item--baja .pacientes__nombre {
+  color: var(--color-texto-suave);
+}
+
+.pacientes__meta {
+  overflow-wrap: anywhere;
+  color: var(--color-texto-suave);
+  font-size: 0.875rem;
+}
+
+.pacientes__etiqueta {
+  justify-self: start;
+  padding: 0.05rem 0.5rem;
+  border-radius: 999px;
+  background: var(--color-aviso-fondo);
+  color: var(--color-aviso-texto);
+  font-size: 0.75rem;
+  font-weight: 600;
+}
+
+.pacientes__vacio {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  align-items: center;
+  color: var(--color-texto-suave);
+}
+
+.pacientes__paginacion {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.pacientes__paginacion[hidden] {
+  display: none;
+}
+
+.pacientes__pagina {
+  color: var(--color-texto-suave);
+  font-size: 0.875rem;
+}
+
+.pacientes__titulo {
+  margin: 0;
+  font-size: 1.25rem;
+  overflow-wrap: anywhere;
+}
+
+.pacientes__datos {
+  display: grid;
+  grid-template-columns: minmax(0, 9rem) minmax(0, 1fr);
+  gap: 0.35rem 0.75rem;
+  margin: 0;
+}
+
+.pacientes__datos dt {
+  color: var(--color-texto-suave);
+  font-size: 0.9rem;
+}
+
+.pacientes__datos dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.pacientes__consentimiento {
+  padding: 0.6rem 0.8rem;
+  border: 1px solid var(--color-borde);
+  border-radius: var(--radio);
+}
+
+.pacientes__consentimiento--si {
+  border-color: var(--color-exito-texto);
+  background: var(--color-exito-fondo);
+  color: var(--color-exito-texto);
+}
+
+.pacientes__consentimiento--no {
+  border-color: var(--color-aviso-texto);
+  background: var(--color-aviso-fondo);
+  color: var(--color-aviso-texto);
+}
+
+.pacientes__acciones,
+.pacientes__confirmacion {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  align-items: center;
+}
+
+.pacientes__pregunta {
+  flex-basis: 100%;
+  font-size: 0.9rem;
+}
+
+.pacientes__grupo {
+  display: grid;
+  gap: 0.75rem;
+  margin: 0;
+  padding: 0.75rem;
+  border: 1px solid var(--color-borde);
+  border-radius: var(--radio);
+}
+
+.pacientes__nota {
+  margin: 0;
+  color: var(--color-texto-suave);
+  font-size: 0.875rem;
+}
+
+.pacientes__legal summary {
+  color: var(--color-primario);
+  cursor: pointer;
+}
+
+.pacientes__legal-texto {
+  margin: 0.5rem 0 0;
+  white-space: pre-line;
+  font-size: 0.9rem;
+}
+
+.pacientes .aviso {
+  margin: 0;
+}
+
+.pacientes__panel [hidden] {
+  display: none;
+}
+
+.btn--peligro {
+  background: var(--color-error);
+}
+
+.btn--peligro:hover,
+.btn--peligro:focus-visible {
+  background: #8c1d17;
+}
+
+@media (min-width: 900px) {
+  .pacientes__cuerpo {
+    grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+    align-items: start;
+  }
+}
