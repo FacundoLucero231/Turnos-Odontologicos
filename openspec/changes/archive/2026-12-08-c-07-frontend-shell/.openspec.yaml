@@ -1,0 +1,4 @@
+schema: spec-driven
+created: 2026-12-06
+goal: Login/logout, layout por rol con navegacion RBAC, cliente fetch
+  idempotente y shared/ (estilos mobile-first + tipos TS) en frontend
