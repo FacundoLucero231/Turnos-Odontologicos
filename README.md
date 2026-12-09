@@ -82,7 +82,7 @@ Desde la raíz del repo:
 docker compose --env-file .env -f docker/docker-compose.yml up -d
 ```
 
-Esto levanta PostgreSQL 16 en `localhost:5432` con la base `global_odonto`. Las tablas y los datos iniciales los crea **Flyway** automáticamente la primera vez que arranca el backend o los tests (migraciones `V001`…`V005` en `backend/src/main/resources/db/migration/`).
+Esto levanta PostgreSQL 16 en `localhost:5432` con la base `global_odonto`. Las tablas y los datos iniciales los crea **Flyway** automáticamente la primera vez que arranca el backend o los tests (migraciones `V001`…`V006` en `backend/src/main/resources/db/migration/`).
 
 Comprobar que está sano:
 
@@ -96,7 +96,7 @@ docker compose --env-file .env -f docker/docker-compose.yml ps
 
 Los tests del backend son **JUnit 5** (unitarios + integración con Spring Boot y MockMvc). Los de integración usan la base PostgreSQL del paso 2, así que **Docker tiene que estar corriendo**. Cada test de integración corre en una transacción que se deshace al final: no deja datos.
 
-> La suite completa (~360 tests) tarda **entre 10 y 14 minutos**.
+> La suite completa (~374 tests) tarda **entre 6 y 14 minutos** según la máquina.
 
 **Windows** (el script carga el `.env` y evita que dos builds se pisen):
 
