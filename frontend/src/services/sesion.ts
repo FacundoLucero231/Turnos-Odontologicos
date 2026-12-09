@@ -127,6 +127,18 @@ export async function ingresar(email: string, password: string): Promise<void> {
   await refrescar();
 }
 
+/**
+ * Cambio obligatorio de contraseña (spec auth-rbac «Cambio obligatorio», D6 de C-03):
+ * `POST /api/auth/change-password` con la sesión vigente. El servidor valida el
+ * mínimo de seguridad (400 con el motivo) y libera la barrera 428; acá se limpia
+ * el aviso y se refresca la identidad para que el router navegue según el rol.
+ */
+export async function cambiarPassword(passwordNueva: string): Promise<void> {
+  await enviar<RespuestaLogin>('POST', '/api/auth/change-password', { password: passwordNueva });
+  avisoCambioPendiente = false;
+  await refrescar();
+}
+
 /** Logout: `POST /api/auth/logout` (siempre limpia el estado local). */
 export async function cerrarSesion(): Promise<void> {
   // MODO DEMO: no hay sesión real que cerrar; se conserva la sesión ficticia.
