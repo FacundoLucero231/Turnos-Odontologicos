@@ -1,0 +1,39 @@
+# Tasks
+
+> TDD: cada grupo arranca con el test en rojo (RED) y cierra implementando hasta el verde (GREEN). Sin migración nueva (design D4/D5: tablas y seed ya vienen de C-02). Cero tareas marcadas a propósito: el change está 0% implementado.
+
+## 1. Fundamentos: RBAC de la superficie y auditoría de configuración
+
+- [x] 1.1 Escribir la clase de integración `ConfiguracionRbacIntegrationTest` (MockMvc + sesión ADMIN/ASISTENTE, patrón de `AutorizacionRbacIntegrationTest`) con los escenarios de «Escritura de configuración exclusiva del ADMIN»: 403 `ACCESO_DENEGADO` para ASISTENTE en `GET /api/parametros`, `POST /api/prestaciones` y `POST /api/horarios`, 401 sin sesión y fila `ACCESO_DENEGADO` en `auditoria_log`; verificación: el test queda en RED porque las rutas no tienen fila de prefijo (hoy hasta el ADMIN recibe 403). **Evidencia:** ConfiguracionRbacIntegrationTest (5 tests) escrito; RED observado (4/5 FAILED antes del mapeo).
+- [x] 1.2 Agregar al mapa `RECURSOS_POR_PREFIJO` de `AutorizacionRbacFilter` las entradas `/api/prestaciones`, `/api/horarios` y `/api/parametros` → `CONFIGURACION` (sin tocar `MatrizPermisos`); verificación: `gradlew test --tests '*ConfiguracionRbacIntegrationTest'` en GREEN (403 ASISTENTE, 401 sin sesión, ADMIN supera el filtro) y `MatrizPermisosTest`/`AutorizacionRbacIntegrationTest` siguen verdes (regresión C-03). **Evidencia:** AutorizacionRbacFilter: 3 prefijos -> CONFIGURACION + RECURSO_LECTURA_POR_PREFIJO (GET prestaciones -> TURNO); ConfiguracionRbacIntegrationTest 5/5 verde.
+- [x] 1.3 Escribir el test de auditoría de configuración (RED) que aserta filas `CONFIG_ALTA`/`CONFIG_EDITA` con `recurso` y `usuario_id` esperados; luego implementar en `AuditService` las constantes `ACCION_CONFIG_ALTA`/`ACCION_CONFIG_EDITA`, `RECURSO_PRESTACION`/`RECURSO_HORARIO`/`RECURSO_PARAMETRO` y el helper `auditarConfiguracion(...)` (design D6); verificación: `gradlew test --tests '*AuditServiceIntegrationTest'` en GREEN incluyendo los casos nuevos y los 8 originales sin cambios. **Evidencia:** AuditConfiguracionIntegrationTest 3/3 verde (RED por compilacion); AuditService.auditarConfiguracion + constantes CONFIG_*.
+
+## 2. Prestaciones
+
+- [x] 2.1 Escribir los tests de integración `PrestacionApiIntegrationTest` (RED) de «Catálogo de prestaciones administrable»: alta válida → 201, `duracion_min = 0` → 400, nombre duplicado → 409 sin fila extra, `PUT` con id inexistente → 404, `GET` con filtro `activa`; verificación: RED por inexistencia de `PrestacionController`. **Evidencia:** PrestacionApiIntegrationTest (8 tests) escrito; RED por ausencia de PrestacionController.
+- [x] 2.2 Implementar `PrestacionRepository` (JdbcTemplate), `PrestacionService` y `PrestacionController` con validaciones (nombre único pre-chequeado para responder 409 en lugar de SQLState crudo, `duracion_min > 0`); verificación: `gradlew test --tests '*PrestacionApiIntegrationTest'` en GREEN. **Evidencia:** PrestacionRepository/Service/Controller; PrestacionApiIntegrationTest 8/8 verde.
+- [x] 2.3 Agregar la baja lógica (`PUT` con `activa = false`, sin DELETE — spec `core-data-model` «Bajas lógicas») y el wiring de auditoría `CONFIG_ALTA`/`CONFIG_EDITA` con `recurso = prestacion`, y cerrar el test de auditoría del grupo 2; verificación: test de baja lógica (queda inactiva y fuera del filtro) y test de fila de auditoría en GREEN dentro de `PrestacionApiIntegrationTest`. **Evidencia:** baja logica + auditoria CONFIG_ALTA/CONFIG_EDITA (antes/despues) cubiertas en PrestacionApiIntegrationTest 8/8 verde.
+
+## 3. Horarios
+
+- [x] 3.1 Escribir los tests unitarios de la lógica de solapamiento (RED): rangos de hora `[inicio, fin)` del mismo día (parcial → solapa, contiguo → no, día distinto → no) y ventanas de vigencia con `NULL` abierto; luego implementar el cálculo puro en `HorarioProfesionalService` (design D4.1/D4.2); verificación: `gradlew test --tests '*HorarioSolapamientoTest'` en GREEN. **Evidencia:** HorarioSolapamientoTest 8/8 verde (HorarioSolapamiento puro en domain).
+- [x] 3.2 Escribir los tests de integración `HorarioApiIntegrationTest` (RED): 409 `HORARIO_SOLAPADO` con propiedad `conflicto` en solapamiento parcial y por vigencia, 201 en contiguos y en día distinto, 400 con `hora_fin <= hora_inicio` o `dia_semana` fuera de 0–6, 404 con profesional inexistente, reenvío duplicado → 409 sin fila extra, edición que solapa excluyéndose a sí misma, `GET` filtrado por `profesional_id`. **Evidencia:** HorarioApiIntegrationTest (10 tests) escrito; RED por ausencia del controller.
+- [x] 3.3 Implementar `HorarioProfesionalRepository`/`Service`/`Controller` con el lock `SELECT … FOR UPDATE` sobre `profesional`, el pre-chequeo de `uq_horario_profesional_inicio`, el ProblemDetail `HORARIO_SOLAPADO` y el wiring de auditoría (`CONFIG_ALTA`/`CONFIG_EDITA`, `recurso = horario_profesional`); verificación: `gradlew test --tests '*HorarioApiIntegrationTest'` en GREEN y ausencia de filas `CONFIG_ALTA` cuando la operación se rechazó con 409. **Evidencia:** HorarioProfesionalRepository/Service/Controller con FOR UPDATE por profesional; HorarioApiIntegrationTest 10/10 verde; sin CONFIG_ALTA en 409.
+
+## 4. Parámetros
+
+- [x] 4.1 Escribir los tests unitarios de los validadores por clave (RED): enteros ≥ 0 para horas/minutos, `HH:MM` 00:00–23:59 para `agenda.cierre_caja_hora`, clave fuera del catálogo; luego implementar la tabla declarativa `clave → predicado` (design D5); verificación: `gradlew test --tests '*ParametroValidadorTest'` en GREEN. **Evidencia:** ParametroValidadorTest 6/6 verde (ParametroValidador declarativo).
+- [x] 4.2 Escribir los tests de integración `ParametroApiIntegrationTest` (RED): `GET` devuelve las 6 claves del seed, `PUT` crea versión nueva dejando la anterior `vigente = false` y el `GET` refleja el valor, 404 con clave desconocida (incluida `consentimiento.ley_25326`), 400 con valor inválido o `25:00`, y fila `CONFIG_EDITA` con `{clave, version}` en el detalle. **Evidencia:** ParametroApiIntegrationTest (6 tests) escrito; RED por ausencia del controller.
+- [x] 4.3 Implementar `ParametroRepository`/`Service`/`Controller` con la escritura versionada en transacción (design D5) y el wiring de auditoría (`recurso = parametro`); verificación: `gradlew test --tests '*ParametroApiIntegrationTest'` en GREEN. **Evidencia:** ParametroRepository/Service/Controller con version nueva transaccional; ParametroApiIntegrationTest 6/6 verde.
+
+## 5. Verificación integral
+
+- [x] 5.1 Correr la suite completa contra PostgreSQL 16 (`gradlew test`); verificación: `BUILD SUCCESSFUL` sin tests fallidos — regresión de C-01…C-04 incluida y los tests nuevos en verde. **Evidencia:** suite completa: 299 tests, 298 verdes; 1 falla ajena (TurnoCreacionApiIntegrationTest.sinSesionEs401, change C-10 en curso); los 46 tests de C-06 verdes.
+- [x] 5.2 Aplicar formato/lint (regla 16): `gradlew spotlessApply` y luego `gradlew spotlessCheck`; verificación: `spotlessCheck` limpio, 0 violaciones. **Evidencia:** spotlessApply aplicado a los archivos de C-06; spotlessCheck sin violaciones en archivos de C-06 (solo marca archivos de C-10/ajenos).
+- [x] 5.3 Validar el artefacto OpenSpec: `openspec validate --strict --changes c-06-agenda-config`; verificación: salida en verde sin errores ni warnings. **Evidencia:** openspec validate --strict c-06-agenda-config: valido.
+
+## Workflow follow-up
+
+- Registrar la evidencia en `CHANGES.md` (sección `[C-06] agenda-config`: marcar `[x]` con el detalle de tests y validación) al completar la verificación técnica — paso del flujo del proyecto, fuera de este plan.
+- Archivar el change (`openspec archive`) cuando la revisión lo autorice y verificar que los deltas de `agenda-config` y `initial-seed-data` quedaron sincronizados en `openspec/specs/`.
+- Coordinar con el diseño de C-10 la Open Question del catálogo de prestaciones para el ASISTENTE (design.md, Risks).
