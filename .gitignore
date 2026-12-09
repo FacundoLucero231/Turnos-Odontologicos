@@ -1,0 +1,19 @@
+# Secrets de entorno — nunca al repo (regla dura 17)
+.env
+.env.*
+!.env.example
+
+# Locks de build locales (scripts/gradle-locked.ps1)
+.build.lock/
+.build.lock.*
+
+# Dependencias y artefactos de build
+node_modules/
+build/
+dist/
+.gradle/
+*.log
+
+# Artefactos de fundación (regla dura 17): `.atl/` y `.active-orchestrator-state.json`
+# SÍ se versionan desde 2026-12-09 como evidencia de la fundación (requisito de entrega).
+.active-stack
