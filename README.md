@@ -164,7 +164,7 @@ npm run dev        # http://localhost:5173 — /api se redirige al backend
 npm run dev:demo   # agenda con datos de demostración, sin backend
 ```
 
-**Primer ingreso**: las migraciones de seed crean el usuario administrador (`admin@consultorio.local`) y el asistente (`asistente@consultorio.local`) **sin ninguna contraseña usable** — el repositorio no contiene credenciales. Al arrancar, el backend les asigna la contraseña inicial que definiste en `ADMIN_INITIAL_PASSWORD` / `ASISTENTE_INITIAL_PASSWORD` (solo si todavía no la cambiaron; nunca pisa una contraseña ya cambiada). Entrás con ese email y esa contraseña, y el sistema te obliga a cambiarla en el primer login.
+**Primer ingreso**: las migraciones de seed crean el usuario administrador (`admin@consultorio.local`) y el asistente (`asistente@consultorio.local`) **sin ninguna contraseña usable** — el repositorio no contiene credenciales. Al arrancar, el backend les asigna la contraseña inicial que definiste en `ADMIN_INITIAL_PASSWORD` / `ASISTENTE_INITIAL_PASSWORD` (solo si todavía no la cambiaron; nunca pisa una contraseña ya cambiada). Entrás con ese email y esa contraseña, y la pantalla de ingreso te muestra un formulario para elegir tu nueva contraseña (mínimo 8 caracteres) antes de entrar a la agenda.
 
 ---
 
