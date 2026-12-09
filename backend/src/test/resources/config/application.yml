@@ -1,0 +1,8 @@
+# SOLO PARA TESTS (C-05 design D4): claves FIJAS y ficticias que son fixtures de prueba.
+# NUNCA se usan fuera de los tests; la configuración principal no tiene default y falla al
+# arrancar si faltan DATA_ENCRYPTION_KEY / DATA_HMAC_KEY (ver DatosCifradoPropertiesContextTest).
+app:
+  datos:
+    cifrado:
+      clave: RklYVFVSRS1URVNULU9OTFktRU5DLUtFWS0zMmJ5dGU=
+      clave-hmac: RklYVFVSRS1URVNULU9OTFktSE1BQy1LRVktMzJieXQ=
