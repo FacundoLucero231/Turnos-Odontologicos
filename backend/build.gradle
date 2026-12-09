@@ -1,0 +1,59 @@
+plugins {
+    id 'java'
+    id 'org.springframework.boot' version '3.5.16'
+    id 'io.spring.dependency-management' version '1.1.7'
+    id 'com.diffplug.spotless' version '7.2.1'
+}
+
+group = 'com.globalodontologia'
+version = '0.0.1-SNAPSHOT'
+
+repositories {
+    mavenCentral()
+}
+
+// DD-01: Java 17 — se compila con --release 17 aunque el JDK local sea mayor
+tasks.withType(JavaCompile).configureEach {
+    options.release = 17
+    options.encoding = 'UTF-8'
+}
+
+dependencies {
+    implementation 'org.springframework.boot:spring-boot-starter-web'
+    // JDBC (DataSource + HikariCP): sin DataSource, la autoconfiguración de Flyway
+    // no arranca y las migraciones nunca se aplican (C-02). Habilita además
+    // JdbcTemplate para el acceso a datos posterior (DD-01: JDBC, sin ORM).
+    implementation 'org.springframework.boot:spring-boot-starter-jdbc'
+    // C-03 auth-rbac: sesión server-side con cookie httpOnly, CSRF y filtro de
+    // autorización rol→permisos (design.md D1/D2/D3).
+    implementation 'org.springframework.boot:spring-boot-starter-security'
+    // Flyway en el classpath desde C-01; las migraciones llegan con C-02
+    implementation 'org.flywaydb:flyway-core'
+    implementation 'org.flywaydb:flyway-database-postgresql'
+    runtimeOnly 'org.postgresql:postgresql'
+    testImplementation 'org.springframework.boot:spring-boot-starter-test'
+    // C-03: post-procesadores (.with(csrf())) para los tests MockMvc contra el
+    // CsrfFilter real de la app (la allowlist de login exige token en POST).
+    testImplementation 'org.springframework.security:spring-security-test'
+}
+
+tasks.named('test') {
+    useJUnitPlatform()
+}
+
+// SU-05: los estáticos del frontend compilado (frontend/dist) entran al classpath
+// de Spring Boot para que el backend los sirva sin servidor web separado.
+// Si el dist aún no existe, la tarea simplemente no copia nada.
+tasks.named('processResources') {
+    from("${projectDir}/../frontend/dist") {
+        into 'static'
+    }
+}
+
+// Regla dura 16: formato del código Java antes de dar un change por terminado
+spotless {
+    java {
+        target 'src/**/*.java'
+        googleJavaFormat()
+    }
+}

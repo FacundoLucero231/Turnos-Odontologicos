@@ -1,0 +1,26 @@
+# PostgreSQL 16 en local — el backend corre en la máquina con Gradle
+# (gradlew bootRun), no en Docker (ajuste de alcance del usuario, 2026-12-04).
+# Uso desde la raíz: docker compose --env-file .env -f docker/docker-compose.yml up -d
+name: global-odontologia
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: global_odonto
+      POSTGRES_USER: ${DB_USER:-odonto_app}
+      # SENSIBLE: sin default — compose falla si `.env` no define DB_PASSWORD
+      POSTGRES_PASSWORD: ${DB_PASSWORD:?DB_PASSWORD ausente o vacío — completá .env}
+    ports:
+      # El backend local se conecta vía DB_URL=localhost:5432 (ver .env.example)
+      - '5432:5432'
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U ${DB_USER:-odonto_app} -d global_odonto']
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+volumes:
+  pgdata:
